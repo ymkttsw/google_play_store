@@ -1,0 +1,125 @@
+================================================================================
+                    GOOGLE PLAY STORE - DATASET INSTRUCTION
+================================================================================
+
+Dataset File : googleplaystore_orginal_cleaned_version1.csv
+Topic        : Google Play Store application data
+
+================================================================================
+COLUMN DESCRIPTIONS & TRANSFORMATION RULES
+================================================================================
+
+--- Original Columns ---
+
+  App
+    - Application name
+    - No transformation needed
+    - Used as the primary identifier for each app
+
+  Category
+    - App category on the Play Store (e.g., GAME, TOOLS, FAMILY)
+    - No transformation needed
+
+  Rating
+    - User rating of the app (valid range: 1.0 to 5.0)
+    - No transformation needed
+
+  Reviews
+    - Number of user reviews
+    - No transformation needed
+
+  Size
+    - Raw size value as string (e.g., '19M', '3.6M', '203k', 'Varies with device')
+    - Source column for --> Size_bytes
+
+  Installs
+    - Raw install count as string (e.g., '10,000,000+', '500,000+')
+    - Source column for --> Installs_num
+
+  Type
+    - App type: Free or Paid
+    - No transformation needed
+
+  Price
+    - App price (e.g., '$0.99' or '0' for free apps)
+    - No transformation needed
+
+  Content Rating
+    - Target audience (e.g., Everyone, Teen, Mature 17+)
+    - No transformation needed
+
+  Genres
+    - Genre tag(s) for the app; may contain two values joined by ';'
+      Example: 'Casual;Brain Games', 'Art & Design;Creativity'
+    - Source column for --> Genres_1, Genres_2
+
+  Last Updated
+    - Date the app was last updated as plain string (e.g., 'January 7, 2018')
+    - Source column for --> Last Updated Temp, Date, Month_num, Month_name, Year
+
+  Current Ver
+    - Current version string of the app
+    - No transformation needed
+
+  Android Ver
+    - Minimum Android version required (e.g., '4.0.3 and up')
+    - No transformation needed
+
+================================================================================
+DERIVED / ENGINEERED COLUMNS
+================================================================================
+
+  Installs_num
+    - Source  : Installs column
+    - Process : Remove '+' sign and ',' separator, then convert to integer
+    - Example : '10,000,000+' --> 10000000
+
+  Genres_1
+    - Source  : Genres column
+    - Process : Split on ';', take the FIRST part
+    - Example : 'Casual;Brain Games' --> 'Casual'
+    - Note    : If no ';' exists, full value is kept as Genres_1
+
+  Genres_2
+    - Source  : Genres column
+    - Process : Split on ';', take the SECOND part
+    - Example : 'Casual;Brain Games' --> 'Brain Games'
+    - Note    : If no ';' exists, Genres_2 will be NaN / empty
+
+  Size_bytes
+    - Source  : Size column
+    - Process : Convert all values to kilobyte (k) unit
+                  'M' suffix --> multiply by 1024 (e.g., '3.6M' --> 3686.4k)
+                  'k' suffix --> value kept as-is  (e.g., '203k' --> 203.0k)
+                  'Varies with device' --> NaN
+    - Unit    : kilobytes (k)
+    - Example : '3.6M' --> 3686.4  |  '203k' --> 203.0  |  'Varies...' --> NaN
+
+  Last Updated Temp
+    - Source  : Last Updated column
+    - Process : Convert plain string to proper datetime object
+    - Example : 'January 7, 2018' --> 2018-01-07 (datetime)
+
+  Date
+    - Source  : Last Updated Temp
+    - Process : Extract the day of the month as integer
+    - Example : 2018-01-07 --> 7
+
+  Month_num
+    - Source  : Last Updated Temp
+    - Process : Extract the month as integer (1 = January, 12 = December)
+    - Example : 2018-01-07 --> 1
+
+  Month_name
+    - Source  : Last Updated Temp
+    - Process : Extract the full month name as string
+    - Example : 2018-01-07 --> 'January'
+
+  Year
+    - Source  : Last Updated Temp
+    - Process : Extract the 4-digit year as integer
+    - Example : 2018-01-07 --> 2018
+
+================================================================================
+                              END OF INSTRUCTION
+================================================================================
